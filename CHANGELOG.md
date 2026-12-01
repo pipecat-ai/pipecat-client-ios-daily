@@ -1,3 +1,9 @@
+# Unreleased
+
+### Removed
+
+- ⚠️ The transport is no longer published to CocoaPods, whose trunk is now read-only: 1.3.0 is the last version there. Add it with Swift Package Manager instead.
+
 # 1.3.0 — 2026-07-02
 
 ### Changed
