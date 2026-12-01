@@ -1,0 +1,84 @@
+name: Follow Client
+
+# KEEP IN SYNC: this file is the same in each pipecat-ai/pipecat-client-ios-*
+# transport; apply fixes to every copy.
+#
+# When pipecat-client-ios releases a version newer than the one Package.swift
+# requires, opens a pull request moving the transport to it: Package.swift,
+# Package.resolved and a changelog line, as a `fix(deps)` commit. Merging it
+# brings the update into release-please's release pull request. When the client
+# is ahead of the transport, the commit's `Release-As:` footer makes that
+# release the client's version, so transports keep the client's major and minor
+# version (see RELEASE.md).
+#
+# A pull request opened with GITHUB_TOKEN doesn't start workflows, so this
+# dispatches ci.yml on its branch, whose checks then show on it.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: follow-client
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Open a pull request for a new client
+        run: |
+          client=$(python3 scripts/release.py client-update)
+          if [ -z "$client" ]; then
+            echo "The transport depends on the newest client."
+            exit 0
+          fi
+          branch="deps/pipecat-client-ios-$client"
+          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            echo "A pull request for PipecatClientIOS $client is open."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -B "$branch"
+          python3 scripts/release.py update-client "$client"
+          release_as=$(python3 scripts/release.py release-as "$client")
+          title="fix(deps): update PipecatClientIOS to $client"
+          message=(-m "$title")
+          if [ -n "$release_as" ]; then
+            message+=(-m "Release-As: $release_as")
+          fi
+          git commit -q -a "${message[@]}"
+          git push -q -f origin "$branch"
+
+          {
+            echo "Moves $(python3 scripts/release.py name) to [PipecatClientIOS $client](https://github.com/pipecat-ai/pipecat-client-ios/releases/tag/$client): \`Package.swift\`, \`Package.resolved\`, and a line under \`# Unreleased\` in \`CHANGELOG.md\`."
+            echo
+            if [ -n "$release_as" ]; then
+              echo "Merging it updates the release pull request, whose version becomes $release_as, the client's (the commit's \`Release-As:\` footer)."
+            else
+              echo "Merging it updates the release pull request."
+            fi
+            echo
+            echo "CI has no macOS runner, so it doesn't build the transport. Before merging, build and test it against the new client on a Mac: run \`/verify-release\` in Claude Code, or \`python3 scripts/release.py verify\` on this branch."
+            if [ -n "$release_as" ]; then
+              echo
+              echo "Release-As: $release_as"
+            fi
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          gh workflow run ci.yml --ref "$branch"
