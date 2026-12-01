@@ -1,5 +1,9 @@
 # Unreleased
 
+### Changed
+
+- Updated the `daily-client-ios` dependency to 0.42.0, whose WebRTC can share an app with the WebRTC of `PipecatClientIOSSmallWebrtc`.
+
 ### Removed
 
 - ⚠️ The transport is no longer published to CocoaPods, whose trunk is now read-only: 1.3.0 is the last version there. Add it with Swift Package Manager instead.
