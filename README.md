@@ -10,7 +10,7 @@ To depend on the client package, you can add this package via Xcode's package ma
 
 <!-- x-release-please-start-version -->
 ```swift
-.package(url: "https://github.com/pipecat-ai/pipecat-client-ios-daily.git", from: "1.3.0"),
+.package(url: "https://github.com/pipecat-ai/pipecat-client-ios-daily.git", from: "1.4.0"),
 ```
 <!-- x-release-please-end -->
 
