@@ -2,6 +2,7 @@
 
 ### Changed
 
+- Updated the `PipecatClientIOS` dependency to [1.4.0](https://github.com/pipecat-ai/pipecat-client-ios/blob/main/CHANGELOG.md#140--2026-12-02).
 - Updated the `daily-client-ios` dependency to 0.42.0, whose WebRTC can share an app with the WebRTC of `PipecatClientIOSSmallWebrtc`.
 
 ### Removed
