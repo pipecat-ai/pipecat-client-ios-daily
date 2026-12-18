@@ -1,3 +1,9 @@
+# Unreleased
+
+### Changed
+
+- Updated the `PipecatClientIOS` dependency to [1.5.0](https://github.com/pipecat-ai/pipecat-client-ios/blob/main/CHANGELOG.md#150--2026-12-18).
+
 # 1.4.0 — 2026-12-02
 
 ### Changed
